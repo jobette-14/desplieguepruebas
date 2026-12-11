@@ -1,0 +1,36 @@
+:root {
+  --color-fondo: #fbfafa;
+  --color-rosa: #c92f5c;
+  --color-marron: #6c4540;
+  --color-rosa-claro: #f595ba;
+  --color-beige: #e0b193;
+
+  --espacio-pequeno: 0.5rem;
+  --espacio-medio: 1rem;
+  --espacio-grande: 2rem;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: var(--color-fondo);
+  color: var(--color-marron);
+  line-height: 1.6;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--color-rosa);
+  outline-offset: 3px;
+  border-radius: 3px;
+}

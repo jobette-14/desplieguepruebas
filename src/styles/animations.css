@@ -1,0 +1,201 @@
+/* ============================================================
+   Animaciones
+   Solo se animan transform y opacity para mantener la composición
+   en la GPU y evitar repintados de layout.
+   ============================================================ */
+
+@keyframes aparecer-arriba {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes aparecer-fondo {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes flotar-icono {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes latido {
+  0%,
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+
+  14% {
+    transform: scale3d(1.16, 1.16, 1);
+  }
+
+  28% {
+    transform: scale3d(1, 1, 1);
+  }
+
+  42% {
+    transform: scale3d(1.1, 1.1, 1);
+  }
+
+  70% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes pulso-campo {
+  0%,
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+
+  50% {
+    transform: scale3d(1.18, 1.18, 1);
+  }
+}
+
+@keyframes balanceo-icono {
+  0%,
+  100% {
+    transform: rotate3d(0, 0, 1, 0deg) scale3d(1, 1, 1);
+  }
+
+  50% {
+    transform: rotate3d(0, 0, 1, -6deg) scale3d(1.1, 1.1, 1);
+  }
+}
+
+/* Entrada del encabezado */
+
+.encabezado__titulo {
+  animation: aparecer-arriba 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Flotación escalonada de los iconos del encabezado */
+
+.encabezado__iconos .icono {
+  animation: flotar-icono 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+}
+
+.encabezado__iconos .icono:nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.encabezado__iconos .icono:nth-child(3) {
+  animation-delay: 0.5s;
+}
+
+/* Entrada del bloque de video */
+
+.video-overlay {
+  animation: aparecer-fondo 1.2s ease-out both;
+}
+
+.video-contenido h2 {
+  animation: aparecer-arriba 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.video-contenido p {
+  animation: aparecer-arriba 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+/* Latido del corazón del pie */
+
+.pie__marca .icono {
+  transform-origin: center;
+  animation: latido 3.2s cubic-bezier(0.25, 0.1, 0.25, 1) 1.2s infinite;
+  will-change: transform;
+}
+
+/* Pulso del icono del campo activo */
+
+.formulario__grupo:focus-within .icono {
+  animation: pulso-campo 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Balanceo del icono al pasar sobre el título de sección */
+
+.seccion__titulo .icono {
+  transform-origin: center;
+}
+
+.seccion__titulo:hover .icono {
+  animation: balanceo-icono 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Elevación del botón */
+
+.formulario__boton {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.formulario__boton:active {
+  transform: translate3d(0, 0, 0) scale3d(0.98, 0.98, 1);
+}
+
+/* ============================================================
+   Movimiento reducido
+   Desactiva animaciones y transiciones, y fuerza el estado final
+   visible para que ningún contenido quede con opacity: 0.
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .encabezado__titulo,
+  .video-overlay,
+  .video-contenido h2,
+  .video-contenido p {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+
+  .encabezado__iconos .icono,
+  .pie__marca .icono,
+  .formulario__grupo:focus-within .icono,
+  .seccion__titulo:hover .icono {
+    transform: none;
+    animation: none !important;
+    will-change: auto;
+  }
+
+  .formulario__boton {
+    transition: none;
+    will-change: auto;
+  }
+
+  .formulario__boton:hover,
+  .formulario__boton:active {
+    transform: none;
+  }
+}

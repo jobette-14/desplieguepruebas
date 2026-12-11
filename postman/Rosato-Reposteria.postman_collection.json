@@ -1,0 +1,552 @@
+{
+  "info": {
+    "name": "Rosato Repostería — API",
+    "description": "Colección para probar todos los endpoints GET, POST, PUT, PATCH y DELETE del backend NestJS conectado a Neon.\n\nRequisitos:\n- Backend en http://localhost:3000\n- Catálogo inicial de 4 productos\n\nLos POST, PUT y PATCH válidos modifican productos reales en Neon. Ejecuta la carpeta «04 · CRUD por ID» en orden: crea un producto temporal, lo actualiza, lo modifica parcialmente y lo elimina al final.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "crudProductId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 · GET",
+      "item": [
+        {
+          "name": "GET /",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje correcto', () => pm.expect(pm.response.text()).to.eql('Hola jobette-chan!'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const products = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Es un arreglo', () => pm.expect(products).to.be.an('array'));",
+                  "pm.test('Catálogo disponible', () => pm.expect(products.length).to.be.at.least(4));",
+                  "pm.test('Contrato con campos exactos', () => {",
+                  "  products.forEach((product) => {",
+                  "    pm.expect(product).to.have.all.keys('id', 'category', 'name', 'description', 'customization');",
+                  "    pm.expect(product.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 · POST válidos",
+      "item": [
+        {
+          "name": "POST /products — válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const product = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('ID UUID', () => pm.expect(product.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/));",
+                  "pm.test('Datos guardados', () => {",
+                  "  pm.expect(product.category).to.eql('Postres');",
+                  "  pm.expect(product.name).to.eql('Tarta de Postman');",
+                  "  pm.expect(product.description).to.eql('Tarta creada desde Postman.');",
+                  "  pm.expect(product.customization).to.eql('Dedicatoria y tamaño.');",
+                  "});",
+                  "pm.test('Contrato exacto', () => pm.expect(product).to.have.all.keys('id', 'category', 'name', 'description', 'customization'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Postres\",\n  \"name\": \"Tarta de Postman\",\n  \"description\": \"Tarta creada desde Postman.\",\n  \"customization\": \"Dedicatoria y tamaño.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /products — recorta espacios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const product = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Categoría sin espacios', () => pm.expect(product.category).to.eql('Postres'));",
+                  "pm.test('Nombre sin espacios', () => pm.expect(product.name).to.eql('Tarta con espacios'));",
+                  "pm.test('Descripción sin espacios', () => pm.expect(product.description).to.eql('Se recortan los espacios.'));",
+                  "pm.test('Personalización sin espacios', () => pm.expect(product.customization).to.eql('Sin cambios.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"  Postres  \",\n  \"name\": \"  Tarta con espacios  \",\n  \"description\": \"  Se recortan los espacios.  \",\n  \"customization\": \"  Sin cambios.  \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 · POST inválidos (400)",
+      "item": [
+        {
+          "name": "POST /products — sin campos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Lista de errores', () => {",
+                  "  pm.expect(body.statusCode).to.eql(400);",
+                  "  pm.expect(body.message).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Postres\",\n  \"name\": \"Tarta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /products — propiedad extra",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Rechaza propiedad desconocida', () => {",
+                  "  pm.expect(body.message.join(' ')).to.include('property precio should not exist');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Postres\",\n  \"name\": \"Tarta\",\n  \"description\": \"Tarta de prueba.\",\n  \"customization\": \"Ninguna.\",\n  \"precio\": 10\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /products — tipo inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Rechaza tipo incorrecto', () => {",
+                  "  pm.expect(body.message.join(' ')).to.include('El nombre debe ser texto.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Postres\",\n  \"name\": 123,\n  \"description\": \"Tarta de prueba.\",\n  \"customization\": \"Ninguna.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /products — nombre corto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Rechaza nombre corto', () => {",
+                  "  pm.expect(body.message.join(' ')).to.include('El nombre debe tener entre 3 y 80 caracteres.');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Postres\",\n  \"name\": \"Ta\",\n  \"description\": \"Tarta de prueba.\",\n  \"customization\": \"Ninguna.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 · CRUD por ID",
+      "item": [
+        {
+          "name": "POST /products — crear para CRUD",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const product = pm.response.json();",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('ID UUID', () => pm.expect(product.id).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/));",
+                  "pm.collectionVariables.set('crudProductId', product.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Postres\",\n  \"name\": \"Producto CRUD\",\n  \"description\": \"Creado para probar GET, PUT, PATCH y DELETE.\",\n  \"customization\": \"Producto temporal de Postman.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT /products/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const product = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Reemplazo completo', () => {",
+                  "  pm.expect(product.name).to.eql('Producto CRUD actualizado');",
+                  "  pm.expect(product.category).to.eql('Postres');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Postres\",\n  \"name\": \"Producto CRUD actualizado\",\n  \"description\": \"Producto reemplazado completamente con PUT.\",\n  \"customization\": \"Personalización actualizada.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{crudProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{crudProductId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PATCH /products/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const product = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Solo cambia la descripción', () => {",
+                  "  pm.expect(product.description).to.eql('Descripción actualizada con PATCH.');",
+                  "  pm.expect(product.name).to.eql('Producto CRUD actualizado');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Descripción actualizada con PATCH.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{crudProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{crudProductId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /products/:id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const productId = pm.collectionVariables.get('crudProductId');",
+                  "const body = pm.response.json();",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mensaje de eliminación', () => {",
+                  "  pm.expect(body.mensaje).to.eql('Producto ' + productId + ' eliminado');",
+                  "});",
+                  "pm.collectionVariables.unset('crudProductId');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{crudProductId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{crudProductId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
