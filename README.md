@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Rosato Repostería — React + TypeScript + NestJS + Neon
 
 Aplicación fullstack de práctica basada en la página de **Rosato Repostería**. El cliente React conserva el diseño, los iconos SVG, las animaciones, la validación tipada y el modal accesible del proyecto original. El catálogo se obtiene desde una API NestJS conectada a PostgreSQL de Neon, incluye búsqueda reactiva y permite registrar productos que se guardan de forma persistente y aparecen de inmediato en pantalla.
@@ -297,3 +298,6 @@ npm run db:check
 npm run migration:run
 npm run start:dev
 ```
+=======
+# desplieguepruebas
+>>>>>>> origin/main
